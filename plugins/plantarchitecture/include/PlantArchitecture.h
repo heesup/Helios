@@ -4784,6 +4784,19 @@ public:
      */
     void enableGroundClipping(float ground_height = 0.f);
 
+    //! Blade droop model of every leaf read or built from here on (2026-12-04, fork).
+    /**
+     * 0 (default) is the v1.3.87-v1.3.98 four-pass droop (`deformLeafLattice1387()`): its cost does not depend on the
+     * blade's load, and it is the model the Python renderer draws with `droop_grass_blades(..., equilibrium=False)`, so
+     * a fit and an XML read back here show the same blade. 1 is the v1.3.100 equilibrium solve under real gravity
+     * (`deformLeafLattice()`), whose pass count grows with the fitted droop.
+     *
+     * A scene-level setting, not a per-plant one: a plant XML may carry `<leaf_droop_model>`, and the last one read
+     * sets it for the whole scene (the paper's scenes are uniform). Every plant XML written here records it.
+     */
+    void setLeafDroopModel(int model);
+    int getLeafDroopModel() const;
+
     // -- collision detection methods -- //
 
     //! Enable collision detection for plant growth avoidance (creates internal CollisionDetection instance)

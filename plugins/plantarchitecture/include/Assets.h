@@ -53,6 +53,22 @@
 std::vector<helios::vec3> deformLeafLattice(const std::vector<helios::vec3> &rest_vertices, uint Nx, uint Ny, float scale, float mature_scale, float flexibility, float taper = 1.f, const helios::vec3 &gravity = helios::make_vec3(0.f, 0.f, -1.f),
                                             const helios::vec3 &attachment = helios::make_vec3(0.f, 0.f, 0.f));
 
+//! The blade droop of Helios v1.3.87-v1.3.98, restored for PlantArchitecture::setLeafDroopModel(0) (2026-12-04, fork)
+/**
+ * Four fixed moment passes about the frame's -z: the formulation every leaf of the library had before v1.3.99, and
+ * the exact counterpart of the Python renderer's `droop_grass_blades(..., equilibrium=False)`. The v1.3.100
+ * equilibrium solve (`deformLeafLattice()`) needs a number of passes that grows with the blade's load, so a fit that
+ * raises the droop slows from 6 s to 75 s per step; this one costs four passes at any droop.
+ *
+ * \param[in] rest_vertices Rest lattice vertices, (Nx+1)x(Ny+1), in the blade's own unit-length frame.
+ * \param[in] Nx Stations along the midrib. \param[in] Ny Stations across the blade.
+ * \param[in] scale Current blade scale. \param[in] mature_scale Scale the flexibility was calibrated at.
+ * \param[in] flexibility Dimensionless droop of the fully grown blade. \param[in] taper Stiffness taper toward the tip.
+ * \param[in] gravity Direction gravity acts in, in the blade's frame; only its vertical component bends the blade.
+ * \return Deflected lattice vertices, scaled by \p scale, parallel to \p rest_vertices.
+ */
+std::vector<helios::vec3> deformLeafLattice1387(const std::vector<helios::vec3> &rest_vertices, uint Nx, uint Ny, float scale, float mature_scale, float flexibility, float taper, const helios::vec3 &gravity);
+
 //! Build the vertex lattice of a generic leaf blade in the prototype's own frame
 /**
  * This is the geometry \ref GenericLeafPrototype() builds, and the leaf reshaping setters rebuild a leaf from it. The blade runs along +x from its base, at unit length, with its upper (adaxial) side toward

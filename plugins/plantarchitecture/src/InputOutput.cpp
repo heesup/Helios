@@ -543,6 +543,9 @@ void PlantArchitecture::writePlantStructureXML(uint plantID, const std::string &
 
     output_xml << "\t\t<base_position> " << plant_instances.at(plantID).base_position.x << " " << plant_instances.at(plantID).base_position.y << " " << plant_instances.at(plantID).base_position.z << " </base_position>" << std::endl;
     output_xml << "\t\t<plant_age> " << plant_instances.at(plantID).current_age << " </plant_age>" << std::endl;
+    // The blade droop model this XML was written with (2026-12-04, fork): 0 = the v1.3.87 four-pass droop, 1 = the
+    // v1.3.100 equilibrium solve. A file without the tag reads as 0, the model the fit draws.
+    output_xml << "\t\t<leaf_droop_model> " << getLeafDroopModel() << " </leaf_droop_model>" << std::endl;
     // Where the plant is in its season. With the per-shoot, per-phytomer and per-bud state written below, this lets a plant
     // that is read back carry on from where it was saved; without it every shoot came back dormant with the season clock at
     // zero, so the first time step broke dormancy again -- turning fruit back into flower buds and re-sampling every bud.
@@ -1384,6 +1387,12 @@ std::vector<uint> PlantArchitecture::readPlantStructureXML(const std::string &fi
 
         plantID = addPlantInstance(base_position, plant_age);
         plantIDs.push_back(plantID);
+
+        // Blade droop model (2026-12-04, fork). Absent means the v1.3.87 four-pass droop, which is what the fit draws
+        // and whose cost does not grow with the fitted droop; 1 asks for the v1.3.100 equilibrium solve under gravity.
+        if (plant.child("leaf_droop_model")) {
+            setLeafDroopModel(parse_xml_tag_int(plant.child("leaf_droop_model"), "leaf_droop_model", "PlantArchitecture::readPlantStructureXML"));
+        }
 
         // Phenological thresholds are optional: files written before these tags existed must still load,
         // falling back to the PlantInstance defaults (which encode "no phenology scheduled"). Only apply

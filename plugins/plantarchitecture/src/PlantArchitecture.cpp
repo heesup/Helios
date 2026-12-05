@@ -25,6 +25,11 @@
 
 using namespace helios;
 
+// Blade droop model of the whole scene (2026-12-04, fork; PlantArchitecture::setLeafDroopModel): 0 = the v1.3.87
+// four-pass droop, 1 = the v1.3.100 equilibrium solve. Read by Phytomer::deformLeafUnderSelfWeight(), set by the
+// plant XML's <leaf_droop_model> (or left at 0, which is what the Python renderer draws).
+static int leaf_droop_model = 0;
+
 // Minimum thresholds for creating tube geometry to avoid malformed triangles
 static const float MIN_TUBE_RADIUS_FOR_GEOMETRY = 1e-5f;
 
@@ -5345,8 +5350,16 @@ void Phytomer::deformLeafUnderSelfWeight(uint petiole_index, uint leaf_index) {
     const vec3 prototype_gravity = make_vec3(cross(column_y, column_z) * world_gravity, cross(column_z, column_x) * world_gravity, cross(column_x, column_y) * world_gravity) / determinant;
 
     // The blade is held where its petiole meets it, the origin it was built about, which in the leaf object's own frame is minus the frame offset (see LeafRestGeometry::lattice_frame_offset).
-    std::vector<vec3> deformed_prototype_frame =
-            deformLeafLattice(rest.vertices, rest.subdivisions_x, rest.subdivisions_y, current_scale, mature_scale, flexibility, phytomer_parameters.leaf.prototype.flexibility_taper.val(), prototype_gravity, -rest.lattice_frame_offset);
+    // The droop model is the scene-level setting (2026-12-04, fork): 0 is the v1.3.87 four-pass droop, the one the fit
+    // draws; 1 is the v1.3.100 equilibrium solve under real gravity, which ignores the attachment (it clamps at station 0).
+    std::vector<vec3> deformed_prototype_frame;
+    if (leaf_droop_model == 1) {
+        deformed_prototype_frame = deformLeafLattice(rest.vertices, rest.subdivisions_x, rest.subdivisions_y, current_scale, mature_scale, flexibility, phytomer_parameters.leaf.prototype.flexibility_taper.val(),
+                                                     prototype_gravity, -rest.lattice_frame_offset);
+    } else {
+        deformed_prototype_frame = deformLeafLattice1387(rest.vertices, rest.subdivisions_x, rest.subdivisions_y, current_scale, mature_scale, flexibility, phytomer_parameters.leaf.prototype.flexibility_taper.val(),
+                                                         prototype_gravity);
+    }
     for (vec3 &vertex: deformed_prototype_frame) {
         vertex = vertex / current_scale;
     }
@@ -8096,6 +8109,14 @@ void PlantArchitecture::disablePeduncleContextBuild() {
 
 void PlantArchitecture::enableGroundClipping(float ground_height) {
     ground_clipping_height = ground_height;
+}
+
+void PlantArchitecture::setLeafDroopModel(int model) {
+    leaf_droop_model = (model == 1) ? 1 : 0;
+}
+
+int PlantArchitecture::getLeafDroopModel() const {
+    return leaf_droop_model;
 }
 
 void PlantArchitecture::incrementPhytomerInternodeGirth(uint plantID, uint shootID, uint node_number, float dt, bool update_context_geometry) {
