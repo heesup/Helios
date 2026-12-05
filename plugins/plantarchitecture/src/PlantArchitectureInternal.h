@@ -765,6 +765,15 @@ uint buildRicePanicle(helios::Context *context_ptr, const RicePanicleParameters 
 //! Build parameter "tiller_count" of the library sorghum
 inline constexpr BuildParameterDeclaration sorghum_tiller_count{"tiller_count", 0.f, 6.f, true, "number of tillers of a sorghum plant"};
 
+//! Build parameter "crown_internode_length" of the library sorghum
+/**
+ * Length in meters of each of the six crown internodes at the base of the main stem. The library value, 0.008 m, keeps
+ * the crown below 1 cm (Nakamura & Goto 1996); a shorter-season grain type elongates fewer internodes before floral
+ * initiation, so the crown may be left to hold more of the stem's early height.
+ */
+inline constexpr BuildParameterDeclaration sorghum_crown_internode_length{"crown_internode_length", 1.e-4f, 0.05f, false,
+                                                                         "length (m) of each crown internode of a sorghum stem"};
+
 //! Build parameter "tiller_count" of the library wheat
 inline constexpr BuildParameterDeclaration wheat_tiller_count{"tiller_count", 0.f, 4.f, true, "number of tillers of a wheat plant"};
 
@@ -777,6 +786,13 @@ inline constexpr BuildParameterDeclaration rice_tiller_count{"tiller_count", 0.f
  * \return Number of main-stem leaf axils that produce a tiller.
  */
 [[nodiscard]] int sorghumTillerCount(const std::map<std::string, float> &build_parameters);
+
+//! Length (m) of each crown internode of a library sorghum plant, read from its build parameter "crown_internode_length"
+/**
+ * \param[in] build_parameters Map of build parameter names to values, as passed to \ref PlantArchitecture::buildPlantInstanceFromLibrary().
+ * \return Length in meters of each of the first six internodes of the main stem (default 0.008 m, range 0.0001-0.05).
+ */
+[[nodiscard]] float sorghumCrownInternodeLength(const std::map<std::string, float> &build_parameters);
 
 //! Number of tillers of a library wheat plant, read from its build parameter "tiller_count" (default 0, range 0-4)
 /**

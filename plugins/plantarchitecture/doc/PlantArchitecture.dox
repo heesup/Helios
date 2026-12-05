@@ -280,6 +280,7 @@ The sorghum model accepts the panicle parameters listed in \ref SorghumPanicle, 
 | Parameter | Default | Valid Range | Units | Description |
 |-----------|---------|-------------|-------|-------------|
 | tiller_count | 0 | 0-6 | - | Number of tillers. See \ref SorghumTillering. |
+| crown_internode_length | 0.008 | 0.0001-0.05 | m | Length of each of the six crown internodes at the base of the main stem. The library value keeps the crown below 1 cm; a shorter-season grain type elongates fewer internodes before floral initiation, so this holds more of the stem's early height. |
 
 <b>Wheat (wheat)</b>
 

@@ -1469,6 +1469,14 @@ struct ShootParameters {
      * Applied only when growth_requires_dormancy is true. See internode_length_max.
      */
     RandomParameter_float internode_length_decay_rate;
+    //! Maximum length (m) of each of the crown internodes at the base of a shoot of this type
+    /**
+     * The lowest internodes of a grass stem do not elongate: they form a compressed crown from which the lowest leaves
+     * and the tillers emerge. This is the length that crown is built at; only a species whose phytomer creation function
+     * reads it uses it -- the sorghum model sets its first six internodes to it. The default, 0.008 m, is the crown of
+     * the library sorghum plant, so a model that does not set it builds exactly the plant it built before.
+     */
+    RandomParameter_float crown_internode_length;
     //! Roll angle (deg) of the shoot specifying the orientation of the first petiole relative to the parent shoot
     RandomParameter_float base_roll;
     //! Yaw angle (deg) of the shoot relative to the parent shoot
@@ -1662,6 +1670,7 @@ struct ShootParameters {
         this->internode_length_max = a.internode_length_max;
         this->internode_length_min = a.internode_length_min;
         this->internode_length_decay_rate = a.internode_length_decay_rate;
+        this->crown_internode_length = a.crown_internode_length;
         this->base_roll = a.base_roll;
         this->base_yaw = a.base_yaw;
         this->flowers_require_dormancy = a.flowers_require_dormancy;
