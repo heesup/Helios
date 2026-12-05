@@ -523,7 +523,7 @@ void PlantArchitecture::initializePlantModelRegistrations() {
     registerPlantModelBuildParameters("grapevine_Wye", {grapevine_Wye_trunk_height, grapevine_Wye_cordon_spacing, grapevine_vine_spacing, grapevine_Wye_catch_wire_height}, GrapeClusterParameters::buildParameterDeclarations(),
                                       validate_grape_cluster_parameters);
 
-    registerPlantModelBuildParameters("sorghum", {sorghum_tiller_count}, SorghumPanicleParameters::buildParameterDeclarations(),
+    registerPlantModelBuildParameters("sorghum", {sorghum_tiller_count, sorghum_crown_internode_length}, SorghumPanicleParameters::buildParameterDeclarations(),
                                       [](const std::map<std::string, float> &parameters) { static_cast<void>(SorghumPanicleParameters::fromBuildParameters(parameters)); });
 
     registerPlantModelBuildParameters("maize", {}, MaizeTasselParameters::buildParameterDeclarations(),
@@ -5749,6 +5749,9 @@ uint PlantArchitecture::buildSorghumPlant(const helios::vec3 &base_position) {
 
     // Read here so that an invalid value fails when the plant is built. The tillers themselves are placed by SorghumPhytomerCreationFunction() as the main stem grows.
     static_cast<void>(sorghumTillerCount(current_build_parameters));
+    // The crown length is carried on the shoot type, where SorghumPhytomerCreationFunction() reads it, so that the
+    // build parameter reaches every phytomer of the plant, including those of a shoot type the caller redefined.
+    shoot_types.at("mainstem").crown_internode_length = sorghumCrownInternodeLength(current_build_parameters);
 
     // The lowest internodes form a compressed crown (see SorghumPhytomerCreationFunction()), set just below the soil surface so that the lowest leaves and the tillers emerge at ground level.
     uint plantID = addPlantInstance(base_position - make_vec3(0, 0, 0.01), 0);

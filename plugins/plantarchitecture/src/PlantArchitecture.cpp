@@ -1094,6 +1094,10 @@ ShootParameters::ShootParameters(std::minstd_rand0 *generator) {
     internode_length_max.initialize(0.02, generator);
     internode_length_min.initialize(0.002, generator);
     internode_length_decay_rate.initialize(0, generator);
+    // The library sorghum crown: the first six internodes of its main stem stay below 1 cm (see
+    // initializeSorghumShoots() and SorghumPhytomerCreationFunction()). A model whose creation function does not
+    // read it builds exactly the plant it built before this parameter existed.
+    crown_internode_length.initialize(0.008, generator);
 
     base_roll.initialize(0, generator);
     base_yaw.initialize(0, generator);

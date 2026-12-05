@@ -4445,6 +4445,10 @@ int sorghumTillerCount(const std::map<std::string, float> &build_parameters) {
     return getBuildParameterIntegerValue(build_parameters, sorghum_tiller_count, 0);
 }
 
+float sorghumCrownInternodeLength(const std::map<std::string, float> &build_parameters) {
+    return getBuildParameterValue(build_parameters, sorghum_crown_internode_length, 0.008f);
+}
+
 void SorghumPhytomerCreationFunction(std::shared_ptr<Phytomer> phytomer, uint shoot_node_index, uint parent_shoot_node_index, uint shoot_max_nodes, float plant_age) {
 
     Shoot *shoot = phytomer->parent_shoot_ptr;
@@ -4500,8 +4504,12 @@ void SorghumPhytomerCreationFunction(std::shared_ptr<Phytomer> phytomer, uint sh
     // stay shorter than 1 cm, internodes 7-8 may or may not elongate, and those from 9 upward elongate (Nakamura & Goto 1996, Japanese Journal of Crop Science 65:324). The shorter-season grain types
     // modelled here elongate few internodes before floral initiation, so the crown is taken as the first six, which also bear all six tiller positions, with the next two transitional.
     constexpr uint crown_internodes = 6;
+    // The length of the crown is a shoot parameter, set on the library sorghum's main stem from the build parameter
+    // "crown_internode_length" (buildSorghumPlant), so that a calibration can raise it without changing the library:
+    // a shorter-season grain type elongates fewer internodes before floral initiation, and this is where that shows.
+    const float crown_internode_length = shoot->shoot_parameters.crown_internode_length.val();
     if (shoot_node_index < crown_internodes) {
-        phytomer->setInternodeMaxLength(0.008f);
+        phytomer->setInternodeMaxLength(crown_internode_length);
     } else {
         // Above the crown, internodes lengthen with height rather than shortening, so the upper leaves are not bunched together at the apex.
         const float internode_scale = fmin(1.f, 0.60f + 0.20f * float(shoot_node_index - crown_internodes));
